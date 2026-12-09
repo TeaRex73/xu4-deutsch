@@ -22,18 +22,22 @@ jobs:
             sdl3
             sdl2-compat
             sdl12-compat
-            SDL_mixer
             flac
             gcc-libs
             libiconv
             libmad
-            libmikmod
             libogg
             libpng
             libvorbis
             libwinpthread
             libxml2
             zlib
+      - name: Pin packages dropped from the mingw64 repository index
+        run: |
+          wget https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libmikmod-3.3.16-1-any.pkg.tar.zst
+          pacman --noconfirm -U ./mingw-w64-x86_64-libmikmod-3.3.16-1-any.pkg.tar.zst
+          wget https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-sdl-mixer-1.2.12-11-any.pkg.tar.zst
+          pacman --noconfirm -U ./mingw-w64-x86_64-sdl-mixer-1.2.12-11-any.pkg.tar.zst
       - name: Retrieve Git Hash
         id: git-hash
         run: echo "hash=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
