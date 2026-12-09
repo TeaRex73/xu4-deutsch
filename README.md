@@ -54,6 +54,12 @@ noch der Ordner "%AppData%\xu4" entfernt werden, dort findet man den
 Spielstand und eine kleine Konfigurationsdatei, diese Dateien belegen
 aber insgesamt weniger als 4 Kilobytes und stören nicht weiter.
 
+## Entwicklung unter Windows
+
+Schnelle lokale Test-Builds für 32 Bit, 64 Bit und ARM64 sind mit
+`windows-stuff\msys2.cmd` möglich. Details stehen in
+[windows-stuff/BUILDING-WINDOWS.md](windows-stuff/BUILDING-WINDOWS.md).
+
 ## Mehr Details
 
 Diese Version beruht auf der Raspberry-Pi-Version und wurde mit MinGW (MSYS2) für Windows übersetzt - es gibt 32-Bit

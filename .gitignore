@@ -2,6 +2,7 @@ _Deparsed_XSubs.pm
 .idea
 .DS_Store
 /Frameworks
+/build/
 apple-stuff/build
 apple-stuff/out
 apple-stuff/source_folder/.DS_Store
@@ -20,6 +21,8 @@ apple-stuff/source_folder/Ultima IV Deutsch.app/Contents/Resources/music
 apple-stuff/source_folder/Ultima IV Deutsch.app/Contents/Resources/sound
 apple-stuff/source_folder/Ultima IV Deutsch.app/Contents/Resources/ultima4.zip
 src/*.o
+src/*.exe
+src/.depends
 src/Makefile
 src/lzw/*.o
 src/ultima4.zip
