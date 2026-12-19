@@ -60,6 +60,14 @@ Schnelle lokale Test-Builds für 32 Bit, 64 Bit und ARM64 sind mit
 `windows-stuff\msys2.cmd` möglich. Details stehen in
 [windows-stuff/BUILDING-WINDOWS.md](windows-stuff/BUILDING-WINDOWS.md).
 
+## Entwicklung unter macOS
+
+Ein lauffähiges App-Bundle für lokale Tests, ohne Umweg über GitHub,
+lässt sich mit `apple-stuff/local.sh run` bauen und direkt starten.
+Es verwendet den normalen Ort für Einstellungen und Spielstände.
+Details stehen in
+[apple-stuff/BUILDING-MACOS.md](apple-stuff/BUILDING-MACOS.md).
+
 ## Mehr Details
 
 Diese Version beruht auf der Raspberry-Pi-Version und wurde mit MinGW (MSYS2) für Windows übersetzt - es gibt 32-Bit

@@ -19,6 +19,7 @@
 #include "controller.h"
 #include "debug.h"
 #include "direction.h"
+#include "game.h"
 #include "music.h"
 #include "screen.h"
 #include "settings.h"
@@ -74,6 +75,7 @@ void EventHandler::simulateDiskLoad(
     const int duration, const bool reEnableMusic
 )
 {
+    game->paused = true;
     if (reEnableMusic) musicMgr->freeze(); else musicMgr->pause();
     soundStop();
     screenDisableCursor();
@@ -84,6 +86,7 @@ void EventHandler::simulateDiskLoad(
     screenEnableCursor();
     screenShowCursor();
     if (reEnableMusic) musicMgr->thaw();
+    game->paused = false;
 }
 
 /**
