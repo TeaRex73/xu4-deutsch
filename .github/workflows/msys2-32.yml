@@ -66,16 +66,13 @@ jobs:
           BUILD_NAME=${{ steps.version.outputs.name }}
           cd src
           touch .depends
-          sed 's/^# define DEFAULT_SCALE .$/# define DEFAULT_SCALE 2/' < settings.h > ~/settings2.h
-          cp -a settings.h ~/settings.h
-          cp -af ~/settings2.h settings.h
           make -f Makefile.windows .depends
           make -f Makefile.windows -j 6
           cd ..
-          mkdir artifact2x
-          mkdir artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME
-          mkdir artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten
-          install -s src/*.exe artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/
+          mkdir artifact
+          mkdir artifact/U4DEU-Win32-$BUILD_NAME
+          mkdir artifact/U4DEU-Win32-$BUILD_NAME/Daten
+          install -s src/*.exe artifact/U4DEU-Win32-$BUILD_NAME/Daten/
           for i in \
             SDL.dll \
             SDL2.dll \
@@ -93,57 +90,38 @@ jobs:
             libz-1.dll \
             zlib1.dll \
             ; do
-            cp -av /mingw32/bin/"$i" artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/
+            cp -av /mingw32/bin/"$i" artifact/U4DEU-Win32-$BUILD_NAME/Daten/
           done
-          mkdir artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/'Ultima IV Dokumentation'
-          cp -av 'Ultima IV Dokumentation'/*.pdf.xor artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/'Ultima IV Dokumentation'/
-          cp -av 'Ultima IV Dokumentation'/LIESMICH.TXT artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/'Ultima IV Dokumentation'/
-          cp -av README.md README.TXT LIESMICH.TXT WINDOWS.TXT RASPBERR.TXT artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/
-          cp -av u4.bat artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/u4.bat
-          cp -av apple2* AUTHORS COPYING OLD-README border.bmp credits.html fixpal* mirrors.bat MessageBox.js u4.desktop xu4.cfg xu4.spec artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/
-          mkdir artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/conf
-          cp -av conf/*.xml artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/conf
-          mkdir artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/conf/dtd
-          cp -av conf/dtd/*.dtd artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/conf/dtd
-          rm -rf artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/iOS
-          mkdir artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/graphics
-          cp -av graphics/ega artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/graphics/
-          mkdir artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/music
-          cp -av music/*.ogg artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/music/
-          mkdir artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/sound
-          cp -av sound/*.ogg artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/sound/
-          cp -a talk artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/
-          cp -a src/xu4.ico artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/
-          cd src
-          sed 's/^# define DEFAULT_SCALE .$/# define DEFAULT_SCALE 1/' < settings.h > ~/settings2.h
-          cp -a settings.h ~/settings.h
-          cp -af ~/settings2.h settings.h
-          make -f Makefile.windows -j 6
-          cd ..
-          mkdir artifact1x
-          cp -a artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME artifact1x/U4DEU-Win32-1xZoom-$BUILD_NAME
-          rm -f artifact1x/U4DEU-Win32-1xZoom-$BUILD_NAME/Daten/*.exe
-          install -s src/*.exe artifact1x/U4DEU-Win32-1xZoom-$BUILD_NAME/Daten/
+          mkdir artifact/U4DEU-Win32-$BUILD_NAME/'Ultima IV Dokumentation'
+          cp -av 'Ultima IV Dokumentation'/*.pdf.xor artifact/U4DEU-Win32-$BUILD_NAME/'Ultima IV Dokumentation'/
+          cp -av 'Ultima IV Dokumentation'/LIESMICH.TXT artifact/U4DEU-Win32-$BUILD_NAME/'Ultima IV Dokumentation'/
+          cp -av README.md README.TXT LIESMICH.TXT WINDOWS.TXT RASPBERR.TXT artifact/U4DEU-Win32-$BUILD_NAME/
+          cp -av u4.bat artifact/U4DEU-Win32-$BUILD_NAME/Daten/u4.bat
+          cp -av apple2* AUTHORS COPYING OLD-README border.bmp credits.html fixpal* mirrors.bat MessageBox.js u4.desktop xu4.cfg xu4.spec artifact/U4DEU-Win32-$BUILD_NAME/Daten/
+          mkdir artifact/U4DEU-Win32-$BUILD_NAME/Daten/conf
+          cp -av conf/*.xml artifact/U4DEU-Win32-$BUILD_NAME/Daten/conf
+          mkdir artifact/U4DEU-Win32-$BUILD_NAME/Daten/conf/dtd
+          cp -av conf/dtd/*.dtd artifact/U4DEU-Win32-$BUILD_NAME/Daten/conf/dtd
+          rm -rf artifact/U4DEU-Win32-$BUILD_NAME/Daten/iOS
+          mkdir artifact/U4DEU-Win32-$BUILD_NAME/Daten/graphics
+          cp -av graphics/ega artifact/U4DEU-Win32-$BUILD_NAME/Daten/graphics/
+          mkdir artifact/U4DEU-Win32-$BUILD_NAME/Daten/music
+          cp -av music/*.ogg artifact/U4DEU-Win32-$BUILD_NAME/Daten/music/
+          mkdir artifact/U4DEU-Win32-$BUILD_NAME/Daten/sound
+          cp -av sound/*.ogg artifact/U4DEU-Win32-$BUILD_NAME/Daten/sound/
+          cp -a talk artifact/U4DEU-Win32-$BUILD_NAME/Daten/
+          cp -a src/xu4.ico artifact/U4DEU-Win32-$BUILD_NAME/Daten/
           cd src
           make -f Makefile.windows clean
           rm .depends
           cd ..
-          cp -a src artifact1x/U4DEU-Win32-1xZoom-$BUILD_NAME/Daten/
-          cp -a ~/settings.h src/
-          cp -a src artifact2x/U4DEU-Win32-2xZoom-$BUILD_NAME/Daten/
-          powershell -ExecutionPolicy Bypass -Command '$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('\''artifact2x\U4DEU-Win32-2xZoom-'$BUILD_NAME'\Ultima IV.lnk'\''); $s.TargetPath = '\''%COMSPEC%'\''; $s.Arguments = '\''/c Daten\u4.bat'\''; $s.WindowStyle = 1; $s.IconLocation = '\''%USERPROFILE%\Desktop\U4DEU-Win32-2xZoom-'$BUILD_NAME'\Daten\xu4.ico'\''; $s.Save()'
-          powershell -ExecutionPolicy Bypass -Command '$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('\''artifact1x\U4DEU-Win32-1xZoom-'$BUILD_NAME'\Ultima IV.lnk'\''); $s.TargetPath = '\''%COMSPEC%'\''; $s.Arguments = '\''/c Daten\u4.bat'\''; $s.WindowStyle = 1; $s.IconLocation = '\''%USERPROFILE%\Desktop\U4DEU-Win32-1xZoom-'$BUILD_NAME'\Daten\xu4.ico'\''; $s.Save()'
-      - &upload_2x
+          cp -a src artifact/U4DEU-Win32-$BUILD_NAME/Daten/
+          powershell -ExecutionPolicy Bypass -Command '$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('\''artifact\U4DEU-Win32-'$BUILD_NAME'\Ultima IV.lnk'\''); $s.TargetPath = '\''%COMSPEC%'\''; $s.Arguments = '\''/c Daten\u4.bat'\''; $s.WindowStyle = 1; $s.IconLocation = '\''%USERPROFILE%\Desktop\U4DEU-Win32-'$BUILD_NAME'\Daten\xu4.ico'\''; $s.Save()'
+      - &upload
         uses: actions/upload-artifact@v7
         with:
-          name: U4DEU-Win32-2xZoom-${{ steps.version.outputs.name }}
-          path: artifact2x/
-          compression-level: 9
-      - &upload_1x
-        uses: actions/upload-artifact@v7
-        with:
-          name: U4DEU-Win32-1xZoom-${{ steps.version.outputs.name }}
-          path: artifact1x/
+          name: U4DEU-Win32-${{ steps.version.outputs.name }}
+          path: artifact/
           compression-level: 9
 
   msys2-mingw32-release:
@@ -158,5 +136,4 @@ jobs:
         run: echo "name=${GITHUB_REF#refs/*/}" >> $GITHUB_OUTPUT
       - *pin_packages
       - *build
-      - *upload_2x
-      - *upload_1x
+      - *upload
