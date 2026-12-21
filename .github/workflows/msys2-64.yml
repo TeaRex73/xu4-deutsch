@@ -25,7 +25,6 @@ jobs:
             flac
             gcc-libs
             libiconv
-            libmad
             libogg
             libpng
             libvorbis
@@ -34,6 +33,8 @@ jobs:
             zlib
       - name: Pin packages dropped from the mingw64 repository index
         run: |
+          wget https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libmad-0.15.1b-5-any.pkg.tar.zst
+          pacman --noconfirm -U ./mingw-w64-x86_64-libmad-0.15.1b-5-any.pkg.tar.zst
           wget https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-libmikmod-3.3.16-1-any.pkg.tar.zst
           pacman --noconfirm -U ./mingw-w64-x86_64-libmikmod-3.3.16-1-any.pkg.tar.zst
           wget https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-sdl-mixer-1.2.12-11-any.pkg.tar.zst
