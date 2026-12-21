@@ -76,7 +76,7 @@ jobs:
         name: Upload build
         uses: actions/upload-artifact@v7
         with:
-          name: ultima4-deutsch-macos-${{ steps.version.outputs.name }}
+          name: U4DEU-macos-${{ steps.version.outputs.name }}
           path: |
             apple-stuff/out/*.dmg
             apple-stuff/out/*.dSYM.zip
