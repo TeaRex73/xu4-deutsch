@@ -61,7 +61,7 @@ case "${MSYSTEM:-}" in
         archive_base=https://repo.msys2.org/mingw/mingw32
         archive_packages=(
             mingw-w64-i686-libxml2-2.15.4-3-any.pkg.tar.zst
-            mingw-w64-i686-libogg-1.3.5-1-any.pkg.tar.zst
+            mingw-w64-i686-libogg-1.3.6-1-any.pkg.tar.zst
             mingw-w64-i686-libpng-1.6.59-2-any.pkg.tar.zst
             mingw-w64-i686-libvorbis-1.3.7-3-any.pkg.tar.zst
             mingw-w64-i686-vulkan-loader-1~1.4.363.0-1-any.pkg.tar.zst
@@ -96,24 +96,24 @@ case "${MSYSTEM:-}" in
         cc=gcc
         packages=(
             gcc
-            gcc-libs
+            sdl3
+            sdl2-compat
+            sdl12-compat
             flac
+            gcc-libs
             libiconv
-            libmad
             libogg
             libpng
             libvorbis
             libwinpthread
             libxml2
-            sdl3
-            sdl2-compat
-            sdl12-compat
             zlib
         )
         archive_base=https://repo.msys2.org/mingw/mingw64
         archive_packages=(
+            mingw-w64-x86_64-libmad-0.15.1b-5-any.pkg.tar.zst
             mingw-w64-x86_64-libmikmod-3.3.16-1-any.pkg.tar.zst
-            mingw-w64-x86_64-SDL_mixer-1.2.12-10-any.pkg.tar.zst
+            mingw-w64-x86_64-sdl-mixer-1.2.12-11-any.pkg.tar.zst
         )
         dlls=(
             SDL.dll

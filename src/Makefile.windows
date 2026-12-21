@@ -19,11 +19,6 @@ CC := $(call msys2_value,CC)
 CXX := $(call msys2_value,CXX)
 CPP = cpp
 
-prefix=/usr/local
-bindir=$(prefix)/bin
-libdir=$(prefix)/lib
-datadir=$(prefix)/share
-
 UI=sdl
 MINGW_PREFIX := $(call msys2_value,MINGW_PREFIX)
 MSYS2_CFLAGS := $(call msys2_value,CFLAGS)
@@ -46,7 +41,7 @@ COMMON_FLAGS=$(FEATURES) -Wall -Wextra -Werror -Wmissing-declarations \
     -Wno-deprecated-declarations -I. \
     -I$(MINGW_PREFIX)/include/libxml2 \
     -I$(MINGW_PREFIX)/include/SDL $(UIFLAGS) \
-    -DICON_FILE=\"$(datadir)/pixmaps/u4.bmp\" $(DEBUGCXXFLAGS) \
+    -DICON_FILE=\"/usr/local/share/pixmaps/u4.bmp\" $(DEBUGCXXFLAGS) \
     -D_GNU_SOURCE=1
 CFLAGS=-std=gnu90 $(GCC_ANALYZER_FLAGS) $(GCC_WARNING_FLAGS) \
     $(COMMON_FLAGS)
@@ -55,50 +50,8 @@ CXXFLAGS=-std=gnu++11 $(GCC_WARNING_FLAGS) $(COMMON_FLAGS) \
 LIBS=$(strip $(MSYS2_LDFLAGS) -Wl,--as-needed -Wl,--gc-sections \
     -L/usr/lib $(UILIBS) -lz -lpng -lxml2)
 LDFLAGS=-mconsole $(LIBS)
-INSTALL=install
 
 include Makefile.common
-
-install-prog::
-	$(INSTALL) -D -s $(MAIN) $(bindir)/$(MAIN)
-	$(INSTALL) -D -s coord $(libdir)/u4g/coord
-	$(INSTALL) -D -s dumpsavegame $(libdir)/u4g/dumpsavegame
-	$(INSTALL) -D -s recreate $(libdir)/u4g/recreate
-	$(INSTALL) -D -s tlkconv $(libdir)/u4g/tlkconv
-	$(INSTALL) -D -s u4dec $(libdir)/u4g/u4dec
-	$(INSTALL) -D -s u4enc $(libdir)/u4g/u4enc
-	$(INSTALL) -D -s u4unpackexe $(libdir)/u4g/u4unpackexe
-	$(INSTALL) -D -s xor $(libdir)/u4g/xor
-	$(INSTALL) -D -s xorbin $(libdir)/u4g/xorbin
-
-install-conf::
-	$(INSTALL) ../conf/*.xml $(libdir)/u4g
-	mkdir -p $(libdir)/u4g/dtd
-	$(INSTALL) ../conf/dtd/*.dtd $(libdir)/u4g/dtd
-
-install:: install-prog install-conf
-	$(INSTALL) -D ../icons/u4.bmp $(datadir)/pixmaps/u4.bmp
-	$(INSTALL) -D ../icons/u4.png $(datadir)/pixmaps/u4.png
-	mkdir -p $(libdir)/u4g/music
-	$(INSTALL) ../music/*.ogg $(libdir)/u4g/music
-	mkdir -p $(libdir)/u4g/sound
-	$(INSTALL) ../sound/*.ogg $(libdir)/u4g/sound
-	mkdir -p $(libdir)/u4g/graphics
-	mkdir -p $(libdir)/u4g/graphics/ega
-	mkdir -p $(libdir)/u4g/graphics/hires
-	mkdir -p $(libdir)/u4g/graphics/png
-	mkdir -p $(libdir)/u4g/graphics/vga
-	mkdir -p $(libdir)/u4g/graphics/vga2
-	mkdir -p $(libdir)/u4g/graphics/new
-	$(INSTALL) ../graphics/ega/*.png $(libdir)/u4g/graphics/ega
-	$(INSTALL) ../graphics/hires/*.png $(libdir)/u4g/graphics/hires
-	$(INSTALL) ../graphics/hires/*.vga $(libdir)/u4g/graphics/hires
-	$(INSTALL) ../graphics/png/*.png $(libdir)/u4g/graphics/png
-	$(INSTALL) ../graphics/vga/*.png $(libdir)/u4g/graphics/vga
-	$(INSTALL) ../graphics/vga2/*.png $(libdir)/u4g/graphics/vga2
-	$(INSTALL) ../graphics/new/* $(libdir)/u4g/graphics/new
-	$(INSTALL) -D ../u4.desktop $(datadir)/applications/u4.desktop
-
 
 # use GCC's automatic dependency generation
 .depends::
