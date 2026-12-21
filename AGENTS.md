@@ -214,3 +214,17 @@ Output: `src/u4` (universal arm64+x86_64). Other binaries are auxiliary.
   `-fanalyzer` to C only.
 - `windows-stuff/msys2.sh` still hardcodes toolchain/package values; align
   it only when doing Windows-machine work.
+
+# Handoff Document
+
+- `HANDOFF.md` records the pending packaging/runtime work items.
+- Work order: macOS documentation decoding, then Windows data and
+  PDF handling without batch files, then the Inno Setup installer.
+- Runtime data/documentation behavior shared by macOS and Windows
+  should be fixed in `src/gamedata.cpp` and `src/u4.cpp` before
+  packaging work starts.
+- The Windows installer must be based on `src/win32/xu4.iss` but
+  updated for the current payload and architecture selection.
+- Artifact names use the `U4DEU-*` prefix on every platform.
+- Keep the Windows `.lnk` line as the original 1x line with only
+  directory/name substitutions; do not rewrite its quoting.
