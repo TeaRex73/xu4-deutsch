@@ -195,3 +195,22 @@ Output: `src/u4` (universal arm64+x86_64). Other binaries are auxiliary.
 - Path: `/Applications/Xcode_26.app/.../MacOSX26.sdk` (also `26.5`
   and generic `MacOSX.sdk` exist).
 - Do NOT use `xcrun --show-sdk-path` (CommandLineTools): libc++ will fail.
+
+# CI / Windows Build
+
+- One GitHub Actions workflow per platform: `macos.yml`, `msys2-32.yml`,
+  `msys2-64.yml`, `msys2-ARM64.yml`. Two jobs each (normal + tag-only
+  release) share steps via YAML anchors/aliases; no `<<` merge keys.
+- Triggers: push to `master`/tags, `pull_request`, `workflow_dispatch`.
+  macOS normal excludes tags; MSYS2 normal also runs on tags so tag pushes
+  produce both hash and tag artifacts.
+- Keep `suppress-deprecation-warnings` on MinGW32/64 (`actionlint` may
+  warn falsely). Keep MinGW32/64 step order aligned; CLANGARM64 differs
+  (no pinned packages, no deprecation warning setting).
+- Windows builds use `src/Makefile.windows` (`MSYSTEM` selects
+  `/etc/makepkg_mingw.d/$(MSYSTEM_LOWER).conf`). Read
+  `CC`/`CXX`/`MINGW_PREFIX`/`CFLAGS`/`LDFLAGS` from config; keep project
+  `-Oz -g` by filtering only `-O2`. Apply GCC warning flags to C and C++;
+  `-fanalyzer` to C only.
+- `windows-stuff/msys2.sh` still hardcodes toolchain/package values; align
+  it only when doing Windows-machine work.

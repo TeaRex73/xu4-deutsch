@@ -40,6 +40,9 @@ jobs:
             libwinpthread
             libxml2
             zlib
+      - name: Select build name
+        id: version
+        run: echo "name=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
       - &pin_packages
         name: Pin packages dropped from the mingw64 repository index
         run: |
@@ -49,9 +52,6 @@ jobs:
           pacman --noconfirm -U ./mingw-w64-x86_64-libmikmod-3.3.16-1-any.pkg.tar.zst
           wget https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-sdl-mixer-1.2.12-11-any.pkg.tar.zst
           pacman --noconfirm -U ./mingw-w64-x86_64-sdl-mixer-1.2.12-11-any.pkg.tar.zst
-      - name: Select build name
-        id: version
-        run: echo "name=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
       - &build
         name: Build
         run: |
@@ -148,10 +148,10 @@ jobs:
     steps:
       - *checkout
       - *setup_msys2
-      - *pin_packages
       - name: Select build name
         id: version
         run: echo "name=${GITHUB_REF#refs/*/}" >> $GITHUB_OUTPUT
+      - *pin_packages
       - *build
       - *upload_2x
       - *upload_1x
