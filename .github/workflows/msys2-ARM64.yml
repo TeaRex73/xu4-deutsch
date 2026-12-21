@@ -1,15 +1,24 @@
 name: MSYS2-CLANGARM64
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+    tags: ['**']
+  pull_request:
+  workflow_dispatch:
 
+# The two jobs share the long build steps via YAML anchors.  They differ
+# only in their run conditions and the build name selected below.
 jobs:
   msys2-clangarm64:
-    runs-on: windows-11-arm
-    defaults:
+    runs-on: &runner windows-11-arm
+    defaults: &msys2_defaults
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v7
-      - uses: msys2/setup-msys2@v2
+      - &checkout
+        uses: actions/checkout@v7
+      - &setup_msys2
+        uses: msys2/setup-msys2@v2
         with:
           msystem: CLANGARM64
           update: true
@@ -33,24 +42,25 @@ jobs:
             libwinpthread
             libxml2
             zlib
-      - name: Retrieve Git Hash
-        id: git-hash
-        run: echo "hash=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-      - name: Build
+      - name: Select build name
+        id: version
+        run: echo "name=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+      - &build
+        name: Build
         run: |
-          GIT_HASH=${{ steps.git-hash.outputs.hash }}
+          BUILD_NAME=${{ steps.version.outputs.name }}
           cd src
           touch .depends
           sed 's/^# define DEFAULT_SCALE .$/# define DEFAULT_SCALE 2/' < settings.h > ~/settings2.h
           cp -a settings.h ~/settings.h
           cp -af ~/settings2.h settings.h
-          make -f MakefileARM64 .depends
-          make -f MakefileARM64 -j 6
+          make -f Makefile.windows .depends
+          make -f Makefile.windows -j 6
           cd ..
           mkdir artifact2x
-          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH
-          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten
-          install -s src/*.exe artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/
+          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME
+          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten
+          install -s src/*.exe artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/
           for i in \
             SDL.dll \
             SDL2.dll \
@@ -70,53 +80,69 @@ jobs:
             libz-1.dll \
             zlib1.dll \
             ; do
-            cp -av /clangarm64/bin/"$i" artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/
+            cp -av /clangarm64/bin/"$i" artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/
           done
-          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/'Ultima IV Dokumentation'
-          cp -av 'Ultima IV Dokumentation'/*.pdf.xor artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/'Ultima IV Dokumentation'/
-          cp -av 'Ultima IV Dokumentation'/LIESMICH.TXT artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/'Ultima IV Dokumentation'/
-          cp -av README.md README.TXT LIESMICH.TXT WINDOWS.TXT RASPBERR.TXT artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/
-          cp -av u4-ARM64.bat artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/u4.bat
-          cp -av apple2* AUTHORS COPYING OLD-README border.bmp credits.html fixpal* mirrors.bat MessageBox.js u4.desktop xu4.cfg xu4.spec artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/
-          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/conf
-          cp -av conf/*.xml artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/conf
-          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/conf/dtd
-          cp -av conf/dtd/*.dtd artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/conf/dtd
-          rm -rf artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/iOS
-          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/graphics
-          cp -av graphics/ega artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/graphics/
-          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/music
-          cp -av music/*.ogg artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/music/
-          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/sound
-          cp -av sound/*.ogg artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/sound/
-          cp -a talk artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/
-          cp -a src/xu4.ico artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/
+          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/'Ultima IV Dokumentation'
+          cp -av 'Ultima IV Dokumentation'/*.pdf.xor artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/'Ultima IV Dokumentation'/
+          cp -av 'Ultima IV Dokumentation'/LIESMICH.TXT artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/'Ultima IV Dokumentation'/
+          cp -av README.md README.TXT LIESMICH.TXT WINDOWS.TXT RASPBERR.TXT artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/
+          cp -av u4-ARM64.bat artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/u4.bat
+          cp -av apple2* AUTHORS COPYING OLD-README border.bmp credits.html fixpal* mirrors.bat MessageBox.js u4.desktop xu4.cfg xu4.spec artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/
+          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/conf
+          cp -av conf/*.xml artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/conf
+          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/conf/dtd
+          cp -av conf/dtd/*.dtd artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/conf/dtd
+          rm -rf artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/iOS
+          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/graphics
+          cp -av graphics/ega artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/graphics/
+          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/music
+          cp -av music/*.ogg artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/music/
+          mkdir artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/sound
+          cp -av sound/*.ogg artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/sound/
+          cp -a talk artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/
+          cp -a src/xu4.ico artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/
           cd src
           sed 's/^# define DEFAULT_SCALE .$/# define DEFAULT_SCALE 1/' < settings.h > ~/settings2.h
           cp -a settings.h ~/settings.h
           cp -af ~/settings2.h settings.h
-          make -f MakefileARM64 -j 6
+          make -f Makefile.windows -j 6
           cd ..
           mkdir artifact1x
-          cp -a artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH artifact1x/U4DEU-WinARM64-1xZoom-$GIT_HASH
-          rm -f artifact1x/U4DEU-WinARM64-1xZoom-$GIT_HASH/Daten/*.exe
-          install -s src/*.exe artifact1x/U4DEU-WinARM64-1xZoom-$GIT_HASH/Daten/
+          cp -a artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME artifact1x/U4DEU-WinARM64-1xZoom-$BUILD_NAME
+          rm -f artifact1x/U4DEU-WinARM64-1xZoom-$BUILD_NAME/Daten/*.exe
+          install -s src/*.exe artifact1x/U4DEU-WinARM64-1xZoom-$BUILD_NAME/Daten/
           cd src
-          make -f MakefileARM64 clean
+          make -f Makefile.windows clean
           rm .depends
           cd ..
-          cp -a src artifact1x/U4DEU-WinARM64-1xZoom-$GIT_HASH/Daten/
+          cp -a src artifact1x/U4DEU-WinARM64-1xZoom-$BUILD_NAME/Daten/
           cp -a ~/settings.h src/
-          cp -a src artifact2x/U4DEU-WinARM64-2xZoom-$GIT_HASH/Daten/
-          powershell -ExecutionPolicy Bypass -Command '$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('\''artifact2x\U4DEU-WinARM64-2xZoom-'$GIT_HASH'\Ultima IV.lnk'\''); $s.TargetPath = '\''%COMSPEC%'\''; $s.Arguments = '\''/c Daten\u4.bat'\''; $s.WindowStyle = 1; $s.IconLocation = '\''%USERPROFILE%\Desktop\U4DEU-WinARM64-2xZoom-'$GIT_HASH'\Daten\xu4.ico'\''; $s.Save()'
-          powershell -ExecutionPolicy Bypass -Command '$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('\''artifact1x\U4DEU-WinARM64-1xZoom-'$GIT_HASH'\Ultima IV.lnk'\''); $s.TargetPath = '\''%COMSPEC%'\''; $s.Arguments = '\''/c Daten\u4.bat'\''; $s.WindowStyle = 1; $s.IconLocation = '\''%USERPROFILE%\Desktop\U4DEU-WinARM64-1xZoom-'$GIT_HASH'\Daten\xu4.ico'\''; $s.Save()'
-      - uses: actions/upload-artifact@v7
+          cp -a src artifact2x/U4DEU-WinARM64-2xZoom-$BUILD_NAME/Daten/
+          powershell -ExecutionPolicy Bypass -Command '$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('\''artifact2x\U4DEU-WinARM64-2xZoom-'$BUILD_NAME'\Ultima IV.lnk'\''); $s.TargetPath = '\''%COMSPEC%'\''; $s.Arguments = '\''/c Daten\u4.bat'\''; $s.WindowStyle = 1; $s.IconLocation = '\''%USERPROFILE%\Desktop\U4DEU-WinARM64-2xZoom-'$BUILD_NAME'\Daten\xu4.ico'\''; $s.Save()'
+          powershell -ExecutionPolicy Bypass -Command '$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('\''artifact1x\U4DEU-WinARM64-1xZoom-'$BUILD_NAME'\Ultima IV.lnk'\''); $s.TargetPath = '\''%COMSPEC%'\''; $s.Arguments = '\''/c Daten\u4.bat'\''; $s.WindowStyle = 1; $s.IconLocation = '\''%USERPROFILE%\Desktop\U4DEU-WinARM64-1xZoom-'$BUILD_NAME'\Daten\xu4.ico'\''; $s.Save()'
+      - &upload_2x
+        uses: actions/upload-artifact@v7
         with:
-          name: U4DEU-WinARM64-2xZoom-${{ steps.git-hash.outputs.hash }}
+          name: U4DEU-WinARM64-2xZoom-${{ steps.version.outputs.name }}
           path: artifact2x/
           compression-level: 9
-      - uses: actions/upload-artifact@v7
+      - &upload_1x
+        uses: actions/upload-artifact@v7
         with:
-          name: U4DEU-WinARM64-1xZoom-${{ steps.git-hash.outputs.hash }}
+          name: U4DEU-WinARM64-1xZoom-${{ steps.version.outputs.name }}
           path: artifact1x/
           compression-level: 9
+
+  msys2-clangarm64-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: *runner
+    defaults: *msys2_defaults
+    steps:
+      - *checkout
+      - *setup_msys2
+      - name: Select build name
+        id: version
+        run: echo "name=${GITHUB_REF#refs/*/}" >> $GITHUB_OUTPUT
+      - *build
+      - *upload_2x
+      - *upload_1x
