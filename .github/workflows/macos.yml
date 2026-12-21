@@ -1,22 +1,31 @@
 name: MACOS
 on:
   push:
-    branches: ['**']
+    branches: [master]
+    tags:
+     - '**'
   pull_request:
   workflow_dispatch:
 
+# The two jobs share the long build steps via YAML anchors.  They differ
+# only in their run conditions and the build name selected below.
+# intel runner; both slices are cross-compiled against the same SDK.
 jobs:
   macos:
-    # intel runner; both slices are cross-compiled against the same SDK.
-    runs-on: macos-26-intel
-    timeout-minutes: 30
+    if: >-
+      github.event_name != 'push' ||
+      !startsWith(github.ref, 'refs/tags/')
+    runs-on: &runner macos-26-intel
+    timeout-minutes: &timeout 30
     steps:
-      - uses: actions/checkout@v7
-      - name: Retrieve Git Hash
-        id: git-hash
-        run: echo "hash=$(git rev-parse --short HEAD)" \
+      - &checkout
+        uses: actions/checkout@v7
+      - name: Select build name
+        id: version
+        run: echo "name=$(git rev-parse --short HEAD)" \
             >> "$GITHUB_OUTPUT"
-      - name: Select SDK
+      - &select_sdk
+        name: Select SDK
         id: xcode
         run: |
           echo "sdk=$(xcrun --sdk macosx --show-sdk-path)" \
@@ -26,7 +35,8 @@ jobs:
           echo "SDK=$(xcrun --sdk macosx --show-sdk-path)" \
               >> "$GITHUB_ENV"
           xcodebuild -version
-      - name: Cache dependencies
+      - &cache_deps
+        name: Cache dependencies
         uses: actions/cache@v6
         with:
           path: apple-stuff/build/deps/prefix
@@ -34,16 +44,22 @@ jobs:
             macos-deps-v1-${{ steps.xcode.outputs.version }}-${{
             hashFiles('apple-stuff/deps/**',
             'apple-stuff/build-deps.sh') }}
-      - name: Build dependencies
+      - &build_deps
+        name: Build dependencies
         run: apple-stuff/build-deps.sh
-      - name: Install dmg tool
+      - &dmg_tool
+        name: Install dmg tool
         run: brew install create-dmg
-      - name: Build app
-        # BUILD_DATE defaults to today's UTC date.
+      - &build_app
+        name: Build app
+        # BUILD_DATE defaults to today's UTC date.  A release pipeline
+        # can pass the date of the included commit instead:
+        #   BUILD_DATE=$(git log -1 --format=%cs)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: apple-stuff/build-app.sh
-      - name: Verify app
+      - &verify_app
+        name: Verify app
         run: |
           app="apple-stuff/source_folder/Ultima IV Deutsch.app"
           codesign --verify --deep --strict "$app"
@@ -56,12 +72,30 @@ jobs:
           HOME="$RUNNER_TEMP/home" \
               "$RUNNER_TEMP/Ultima IV Deutsch.app/Contents/MacOS/u4" \
               --help >/dev/null
-      - name: Upload build
+      - &upload_build
+        name: Upload build
         uses: actions/upload-artifact@v7
         with:
-          name: ultima4-deutsch-macos-${{ steps.git-hash.outputs.hash }}
+          name: ultima4-deutsch-macos-${{ steps.version.outputs.name }}
           path: |
             apple-stuff/out/*.dmg
             apple-stuff/out/*.dSYM.zip
           # The dmg and dSYM zip are already compressed.
           compression-level: 0
+
+  macos-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: *runner
+    timeout-minutes: *timeout
+    steps:
+      - *checkout
+      - name: Select build name
+        id: version
+        run: echo "name=${GITHUB_REF#refs/*/}" >> "$GITHUB_OUTPUT"
+      - *select_sdk
+      - *cache_deps
+      - *build_deps
+      - *dmg_tool
+      - *build_app
+      - *verify_app
+      - *upload_build

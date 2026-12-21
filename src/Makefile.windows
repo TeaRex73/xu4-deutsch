@@ -2,9 +2,22 @@
 # $Id$
 #
 
-CC=gcc
-CXX=g++
-CPP=cpp
+# The msys2 shell exports MSYSTEM in CI and in local builds.  The
+# matching makepkg_mingw.d file is the canonical source for toolchain,
+# architecture, ABI and hardening flags.
+ifeq ($(strip $(MSYSTEM)),)
+$(error MSYSTEM must be MINGW32, MINGW64, or CLANGARM64)
+endif
+
+MSYSTEM_LOWER := $(shell printf '%s' '$(MSYSTEM)' | tr A-Z a-z)
+MSYS2_CONF ?= /etc/makepkg_mingw.d/$(MSYSTEM_LOWER).conf
+
+# Read one variable from the active environment's MSYS2 config.
+msys2_value = $(shell . "$(MSYS2_CONF)" && printf '%s' "$$$(1)")
+
+CC := $(call msys2_value,CC)
+CXX := $(call msys2_value,CXX)
+CPP = cpp
 
 prefix=/usr/local
 bindir=$(prefix)/bin
@@ -12,21 +25,37 @@ libdir=$(prefix)/lib
 datadir=$(prefix)/share
 
 UI=sdl
-UILIBS=-L/usr/local/lib -L/usr/lib -L/mingw64/lib -lSDL -lpthread -lSDL_mixer
+MINGW_PREFIX := $(call msys2_value,MINGW_PREFIX)
+MSYS2_CFLAGS := $(call msys2_value,CFLAGS)
+MSYS2_LDFLAGS := $(call msys2_value,LDFLAGS)
+
+UILIBS=-L/usr/local/lib -L/usr/lib -L$(MINGW_PREFIX)/lib \
+    -lSDL -lpthread -lSDL_mixer
 UIFLAGS=-I/usr/local/include/SDL -D_REENTRANT
 
-LIBS=-Wl,--as-needed -Wl,--gc-sections -L/usr/lib $(UILIBS) -lz -lpng -lxml2
 FEATURES=-UHAVE_BACKTRACE -DHAVE_VARIADIC_MACROS=1
-DEBUGCXXFLAGS=-Oz -g -march=nocona -msahf -mtune=generic -Wp,-D_FORTIFY_SOURCE=2 -fstack-protector-strong -D__USE_MINGW_ANSI_STDIO=1 -DNPERF -UPERF -UNDEBUG -DDEBUG -URASB_PI
-COMMON_FLAGS=$(FEATURES) -Wall -Wextra -Werror -Wmissing-declarations -Wlogical-op -Wno-deprecated-declarations -Wno-parentheses -I. -I/mingw64/include/libxml2 -I/mingw64/include/SDL $(UIFLAGS) -DICON_FILE=\"$(datadir)/pixmaps/u4.bmp\" $(DEBUGCXXFLAGS) -D_GNU_SOURCE=1
-CFLAGS=-std=gnu90 -fanalyzer $(COMMON_FLAGS)
-CXXFLAGS=-std=gnu++11 $(COMMON_FLAGS) -Wold-style-cast -Wsign-promo -Wsuggest-override
+# Keep this project's optimized, debug-friendly build instead of the
+# -O2 supplied by MSYS2.  Everything else comes from MSYS2.
+GCC_WARNING_FLAGS := $(strip $(if $(findstring gcc,$(notdir $(CC))), \
+    -Wlogical-op -Wno-parentheses))
+GCC_ANALYZER_FLAGS := $(strip $(if $(findstring gcc,$(notdir $(CC))), \
+    -fanalyzer))
+DEBUGCXXFLAGS=-Oz -g $(filter-out -O2,$(MSYS2_CFLAGS)) \
+    -DNPERF -UPERF -UNDEBUG -DDEBUG -URASB_PI
+COMMON_FLAGS=$(FEATURES) -Wall -Wextra -Werror -Wmissing-declarations \
+    -Wno-deprecated-declarations -I. \
+    -I$(MINGW_PREFIX)/include/libxml2 \
+    -I$(MINGW_PREFIX)/include/SDL $(UIFLAGS) \
+    -DICON_FILE=\"$(datadir)/pixmaps/u4.bmp\" $(DEBUGCXXFLAGS) \
+    -D_GNU_SOURCE=1
+CFLAGS=-std=gnu90 $(GCC_ANALYZER_FLAGS) $(GCC_WARNING_FLAGS) \
+    $(COMMON_FLAGS)
+CXXFLAGS=-std=gnu++11 $(GCC_WARNING_FLAGS) $(COMMON_FLAGS) \
+    -Wold-style-cast -Wsign-promo -Wsuggest-override
+LIBS=$(strip $(MSYS2_LDFLAGS) -Wl,--as-needed -Wl,--gc-sections \
+    -L/usr/lib $(UILIBS) -lz -lpng -lxml2)
 LDFLAGS=-mconsole $(LIBS)
 INSTALL=install
-
-ifeq ($(STATIC_GCC_LIBS),true)
-    LDFLAGS+=-L. -static-libgcc -static-libstdc++
-endif
 
 include Makefile.common
 
@@ -76,11 +105,5 @@ install:: install-prog install-conf
 	rm -f .depends
 	$(CC) $(CFLAGS) -MM $(CSRCS) >> .depends
 	$(CXX) $(CXXFLAGS) -MM $(CXXSRCS) >> .depends
-
-# a target to build without dependencies on libstdc++, libgcc_s
-all.static_gcc_libs:
-	ln -s `$(CXX) -print-file-name=libstdc++.a` .
-	$(MAKE) STATIC_GCC_LIBS=true
-	rm -f libstdc++.a
 
 -include .depends

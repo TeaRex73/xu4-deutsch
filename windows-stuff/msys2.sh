@@ -44,10 +44,11 @@ case "$action" in
         ;;
 esac
 
+makefile=Makefile.windows
+
 case "${MSYSTEM:-}" in
     MINGW32)
         arch=32
-        makefile=Makefile32
         prefix=/mingw32
         cc=gcc
         packages=(
@@ -91,7 +92,6 @@ case "${MSYSTEM:-}" in
         ;;
     MINGW64)
         arch=64
-        makefile=Makefile64
         prefix=/mingw64
         cc=gcc
         packages=(
@@ -138,7 +138,6 @@ case "${MSYSTEM:-}" in
         ;;
     CLANGARM64)
         arch=arm64
-        makefile=MakefileARM64
         prefix=/clangarm64
         cc=clang
         packages=(
